@@ -1,0 +1,50 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "Automerge tier. Extend this ONLY in repos whose CI runs the real test suite on every PR:",
+    "Renovate merges these itself once every check on the branch is green, and merged code deploys automatically.",
+    "Without checks on the branch Renovate does not automerge, but do not rely on that: leave this preset out instead.",
+    "A 3-day release age skips releases that get pulled or turn out compromised before anything merges them unattended."
+  ],
+  "packageRules": [
+    {
+      "description": "Composer dev tooling (PHPUnit, Larastan, Paratest, Pint, IDE helpers, ...).",
+      "matchManagers": ["composer"],
+      "matchDepTypes": ["require-dev"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true,
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Frontend build tooling: nothing here ships to the browser as-is.",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["vite", "@vitejs/**", "laravel-vite-plugin", "sass", "sass-embedded", "postcss", "autoprefixer", "prettier", "@prettier/plugin-php", "concurrently"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true,
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "npm devDependencies in general.",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true,
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "GitHub Actions used by CI.",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "automerge": true,
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "description": "Frontend libraries: patch releases only.",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["dependencies"],
+      "matchUpdateTypes": ["patch"],
+      "automerge": true,
+      "minimumReleaseAge": "3 days"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": [
+    "Shared Renovate policy for andreifiroiu's Laravel apps (Mend-hosted Renovate app).",
+    "Tiers: security fixes open at once; runtime Composer packages come as weekly grouped PRs a person merges;",
+    "majors wait for a tickbox on the Dependency Dashboard; the whole lock file is refreshed monthly.",
+    "Nothing here automerges. Repos whose CI runs the real test suite also extend ':automerge'."
+  ],
+  "extends": ["config:recommended", ":dependencyDashboard"],
+  "timezone": "Europe/Bucharest",
+  "schedule": ["on monday"],
+  "prConcurrentLimit": 5,
+  "prHourlyLimit": 2,
+  "rebaseWhen": "conflicted",
+  "labels": ["dependencies"],
+  "platformAutomerge": false,
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "description": "Security fixes never wait for the weekly slot or a dashboard tickbox, majors included.",
+    "schedule": ["at any time"],
+    "dependencyDashboardApproval": false,
+    "labels": ["dependencies", "security"]
+  },
+  "lockFileMaintenance": {
+    "description": "Moves every locked package at once, so advisory debt cannot pile up again. Always reviewed.",
+    "enabled": true,
+    "schedule": ["on the first day of the month"],
+    "automerge": false
+  },
+  "packageRules": [
+    {
+      "description": "Majors only when ticked on the Dependency Dashboard, so they stop crowding the queue.",
+      "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true
+    },
+    {
+      "description": "The framework on its own: each minor deserves a read of its release notes.",
+      "matchPackageNames": ["laravel/framework"],
+      "groupName": null
+    },
+    {
+      "description": "First-party Laravel packages, minus the framework, Cashier and Nova.",
+      "matchManagers": ["composer"],
+      "matchDepTypes": ["require"],
+      "matchPackageNames": ["laravel/**", "!laravel/framework", "!laravel/cashier", "!laravel/nova"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "laravel packages"
+    },
+    {
+      "description": "Cashier on its own: it moves stripe-php, whose major pins the Stripe API version every call uses.",
+      "matchPackageNames": ["laravel/cashier", "laravel/cashier-paddle", "stripe/stripe-php"],
+      "groupName": "cashier and stripe",
+      "labels": ["dependencies", "payments"]
+    },
+    {
+      "description": "Nova is paid and installs from nova.laravel.com: on its own, labelled. Needs Nova credentials (see README).",
+      "matchPackageNames": ["laravel/nova", "laravel/nova-**"],
+      "groupName": "laravel nova",
+      "labels": ["dependencies", "paid"]
+    },
+    {
+      "matchManagers": ["composer"],
+      "matchPackageNames": ["symfony/**"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "symfony packages"
+    },
+    {
+      "matchManagers": ["composer"],
+      "matchDepTypes": ["require"],
+      "matchPackageNames": ["spatie/**"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "spatie packages"
+    },
+    {
+      "description": "Livewire and the tables package built on it break together.",
+      "matchPackageNames": ["livewire/**", "rappasoft/laravel-livewire-tables"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "livewire"
+    },
+    {
+      "matchPackageNames": ["filament/**"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "filament"
+    },
+    {
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["tailwindcss", "@tailwindcss/**"],
+      "groupName": "tailwind"
+    },
+    {
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["alpinejs", "@alpinejs/**"],
+      "groupName": "alpine"
+    }
+  ]
+}
