@@ -2,13 +2,13 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": [
     "Shared Renovate policy for andreifiroiu's Laravel apps (Mend-hosted Renovate app).",
-    "Tiers: security fixes open at once; runtime Composer packages come as weekly grouped PRs a person merges;",
-    "majors wait for a tickbox on the Dependency Dashboard; the whole lock file is refreshed monthly.",
-    "Nothing here automerges. Repos whose CI runs the real test suite also extend ':automerge'."
+    "Routine minor and patch updates come as two weekly PRs: 'weekly app packages' and 'weekly tooling'.",
+    "Security fixes open at once; majors wait for a tickbox on the Dependency Dashboard; the whole lock file is refreshed monthly.",
+    "Nothing here automerges. Repos whose CI runs the real test suite also extend ':automerge', which merges the tooling PR."
   ],
   "extends": ["config:recommended", ":dependencyDashboard"],
   "timezone": "Europe/Bucharest",
-  "schedule": ["on monday"],
+  "schedule": ["on monday", "on tuesday"],
   "prConcurrentLimit": 5,
   "prHourlyLimit": 2,
   "rebaseWhen": "conflicted",
@@ -34,17 +34,54 @@
       "dependencyDashboardApproval": true
     },
     {
-      "description": "The framework on its own: each minor deserves a read of its release notes.",
-      "matchPackageNames": ["laravel/framework"],
-      "groupName": null
+      "description": "Weekly app packages: every minor and patch update the app runs on, Composer and npm, the framework included.",
+      "matchManagers": ["composer", "npm"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "weekly app packages"
     },
     {
-      "description": "First-party Laravel packages, minus the framework, Cashier and Nova.",
+      "description": "Weekly tooling: Composer dev packages.",
       "matchManagers": ["composer"],
-      "matchDepTypes": ["require"],
-      "matchPackageNames": ["laravel/**", "!laravel/framework", "!laravel/cashier", "!laravel/nova"],
+      "matchDepTypes": ["require-dev"],
       "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "laravel packages"
+      "groupName": "weekly tooling"
+    },
+    {
+      "description": "Weekly tooling: npm dev packages.",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["devDependencies"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "weekly tooling"
+    },
+    {
+      "description": "Weekly tooling: frontend build tools, wherever package.json lists them.",
+      "matchManagers": ["npm"],
+      "matchPackageNames": [
+        "vite",
+        "@vitejs/**",
+        "laravel-vite-plugin",
+        "sass",
+        "sass-embedded",
+        "postcss",
+        "autoprefixer",
+        "prettier",
+        "@prettier/plugin-php",
+        "concurrently"
+      ],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "weekly tooling"
+    },
+    {
+      "description": "Weekly tooling: GitHub Actions.",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "weekly tooling"
+    },
+    {
+      "description": "Below 1.0 a minor release may break things, so each gets its own PR.",
+      "matchUpdateTypes": ["minor"],
+      "matchCurrentVersion": "/^v?0\\./",
+      "groupName": null
     },
     {
       "description": "Cashier on its own: it moves stripe-php, whose major pins the Stripe API version every call uses.",
@@ -59,38 +96,18 @@
       "labels": ["dependencies", "paid"]
     },
     {
-      "matchManagers": ["composer"],
-      "matchPackageNames": ["symfony/**"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "symfony packages"
-    },
-    {
-      "matchManagers": ["composer"],
-      "matchDepTypes": ["require"],
-      "matchPackageNames": ["spatie/**"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "spatie packages"
-    },
-    {
-      "description": "Livewire and the tables package built on it break together.",
-      "matchPackageNames": ["livewire/**", "rappasoft/laravel-livewire-tables"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "livewire"
-    },
-    {
-      "matchPackageNames": ["filament/**"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "filament"
-    },
-    {
       "matchManagers": ["npm"],
       "matchPackageNames": ["tailwindcss", "@tailwindcss/**"],
-      "groupName": "tailwind"
+      "groupName": "tailwind",
+      "matchUpdateTypes": ["major"],
+      "description": "Majors of these packages only work together."
     },
     {
       "matchManagers": ["npm"],
       "matchPackageNames": ["alpinejs", "@alpinejs/**"],
-      "groupName": "alpine"
+      "groupName": "alpine",
+      "matchUpdateTypes": ["major"],
+      "description": "Majors of these packages only work together."
     }
   ]
 }
