@@ -31,14 +31,25 @@ and override the preset.
 
 | Tier | What | How |
 |---|---|---|
-| Security | anything with a Dependabot or OSV advisory | opens at once, label `security`, never waits for the schedule or a tickbox |
-| Automerge (`:automerge` only) | Composer `require-dev` and npm devDependencies minor/patch, frontend build tooling, GitHub Actions, npm runtime patches | merged by Renovate once every check is green, after a 3-day release age |
-| Weekly review | runtime Composer packages, grouped: `laravel/framework` alone; other `laravel/*`; Cashier + stripe-php; Nova; `symfony/*`; `spatie/*`; Livewire + tables; Filament | PRs on Mondays, merged by a person |
+| Security | anything with a Dependabot or OSV advisory | opens at once in its own PR, label `security`, never waits for the schedule or a tickbox |
+| Weekly tooling | minor/patch of Composer `require-dev`, npm devDependencies, frontend build tools and GitHub Actions | one PR; with `:automerge`, merged by Renovate once every check is green, after a 3-day release age |
+| Weekly app packages | minor/patch of everything else from Composer and npm, `laravel/framework` included | one PR, merged by a person |
+| On their own | Cashier + stripe-php; Nova; minor updates of packages below 1.0, which may break things | separate PRs, merged by a person |
 | Majors | any major | only when ticked on the Dependency Dashboard |
 | Lock file | `composer.lock` / `package-lock.json` refresh | first day of the month, reviewed |
 
-Throttled to 5 open PRs and 2 new PRs an hour. Schedules use whole days only, never a time of day: hosted runs start
-whenever they start, and a time window can be missed every week without anything failing.
+If one package breaks a weekly PR, hold it back in that repo and the rest goes through:
+
+```json5
+packageRules: [{ matchPackageNames: ['vendor/package'], allowedVersions: '<2.5' }],
+```
+
+Throttled to 5 open PRs and 2 new PRs an hour. Weekly PRs open on Mondays or Tuesdays. Schedules use whole days only,
+never a time of day: hosted runs start whenever they start, and a single slot can be missed every week without anything
+failing.
+
+The `:automerge` rules must match the weekly tooling rules in `default.json`: a grouped PR automerges only when every
+update in it may.
 
 ## Laravel Nova
 

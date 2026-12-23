@@ -2,7 +2,8 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "description": [
     "Automerge tier. Extend this ONLY in repos whose CI runs the real test suite on every PR:",
-    "Renovate merges these itself once every check on the branch is green, and merged code deploys automatically.",
+    "Renovate merges the 'weekly tooling' PR itself once every check on the branch is green, and merged code deploys automatically.",
+    "A grouped PR automerges only when every update in it may, so these rules must match the 'weekly tooling' rules in default.json.",
     "Without checks on the branch Renovate does not automerge, but do not rely on that: leave this preset out instead.",
     "A 3-day release age skips releases that get pulled or turn out compromised before anything merges them unattended."
   ],
@@ -16,17 +17,28 @@
       "minimumReleaseAge": "3 days"
     },
     {
-      "description": "Frontend build tooling: nothing here ships to the browser as-is.",
+      "description": "npm devDependencies in general.",
       "matchManagers": ["npm"],
-      "matchPackageNames": ["vite", "@vitejs/**", "laravel-vite-plugin", "sass", "sass-embedded", "postcss", "autoprefixer", "prettier", "@prettier/plugin-php", "concurrently"],
+      "matchDepTypes": ["devDependencies"],
       "matchUpdateTypes": ["minor", "patch"],
       "automerge": true,
       "minimumReleaseAge": "3 days"
     },
     {
-      "description": "npm devDependencies in general.",
+      "description": "Frontend build tooling: nothing here ships to the browser as-is.",
       "matchManagers": ["npm"],
-      "matchDepTypes": ["devDependencies"],
+      "matchPackageNames": [
+        "vite",
+        "@vitejs/**",
+        "laravel-vite-plugin",
+        "sass",
+        "sass-embedded",
+        "postcss",
+        "autoprefixer",
+        "prettier",
+        "@prettier/plugin-php",
+        "concurrently"
+      ],
       "matchUpdateTypes": ["minor", "patch"],
       "automerge": true,
       "minimumReleaseAge": "3 days"
@@ -39,12 +51,10 @@
       "minimumReleaseAge": "3 days"
     },
     {
-      "description": "Frontend libraries: patch releases only.",
-      "matchManagers": ["npm"],
-      "matchDepTypes": ["dependencies"],
-      "matchUpdateTypes": ["patch"],
-      "automerge": true,
-      "minimumReleaseAge": "3 days"
+      "description": "Below 1.0 a minor release may break things: a person merges it.",
+      "matchUpdateTypes": ["minor"],
+      "matchCurrentVersion": "/^v?0\\./",
+      "automerge": false
     }
   ]
 }
