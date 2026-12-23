@@ -34,9 +34,9 @@ and override the preset.
 | Security | anything with a Dependabot or OSV advisory | opens at once in its own PR, label `security`, never waits for the schedule or a tickbox |
 | Weekly tooling | minor/patch of Composer `require-dev`, npm devDependencies, frontend build tools and GitHub Actions | one PR; with `:automerge`, merged by Renovate once every check is green, after a 3-day release age |
 | Weekly app packages | minor/patch of everything else from Composer and npm, `laravel/framework` included | one PR, merged by a person |
-| On their own | Cashier + stripe-php; Nova; minor updates of packages below 1.0, which may break things | separate PRs, merged by a person |
-| Majors | any major | only when ticked on the Dependency Dashboard |
-| Lock file | `composer.lock` / `package-lock.json` refresh | first day of the month, reviewed |
+| On their own | Cashier + stripe-php; Nova; Filament, while its openspout 4 has an open advisory that Composer refuses; minor updates of packages below 1.0, which may break things | separate PRs, merged by a person |
+| Majors | any major | only when ticked on the Dependency Dashboard; packages whose majors only work together (Tailwind, Alpine, Vite, Filament with Livewire, Pest/PHPUnit) share a PR |
+| Lock file | `composer.lock` / `package-lock.json` refresh | once in the first week of the month, reviewed |
 
 If one package breaks a weekly PR, hold it back in that repo and the rest goes through:
 

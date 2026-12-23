@@ -22,9 +22,9 @@
     "labels": ["dependencies", "security"]
   },
   "lockFileMaintenance": {
-    "description": "Moves every locked package at once, so advisory debt cannot pile up again. Always reviewed.",
+    "description": "Moves every locked package at once, so advisory debt cannot pile up again. Always reviewed. A whole week, because the Mend app does not run on every repo every day and a single day is often missed.",
     "enabled": true,
-    "schedule": ["on the first day of the month"],
+    "schedule": ["* * 1-7 * *"],
     "automerge": false
   },
   "packageRules": [
@@ -108,6 +108,34 @@
       "groupName": "alpine",
       "matchUpdateTypes": ["major"],
       "description": "Majors of these packages only work together."
+    },
+    {
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["vite", "@vitejs/**", "laravel-vite-plugin"],
+      "groupName": "vite",
+      "matchUpdateTypes": ["major"],
+      "description": "Majors of these packages only work together."
+    },
+    {
+      "matchManagers": ["composer"],
+      "matchPackageNames": ["filament/**", "livewire/**"],
+      "groupName": "filament and livewire",
+      "matchUpdateTypes": ["major"],
+      "description": "Majors of these packages only work together."
+    },
+    {
+      "matchManagers": ["composer"],
+      "matchPackageNames": ["pestphp/**", "phpunit/phpunit", "nunomaduro/collision", "mockery/mockery"],
+      "groupName": "test tooling",
+      "matchUpdateTypes": ["major"],
+      "description": "Majors of these packages only work together."
+    },
+    {
+      "description": "Filament on its own for now: it requires openspout 4, which Composer refuses to install because of a security advisory (fixed only in 5.x). In the weekly PR it would block everything else. Drop this once Filament accepts openspout 5.",
+      "matchManagers": ["composer"],
+      "matchPackageNames": ["filament/**"],
+      "groupName": "filament",
+      "matchUpdateTypes": ["minor", "patch"]
     }
   ]
 }
